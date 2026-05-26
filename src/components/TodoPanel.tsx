@@ -19,14 +19,17 @@ export function TodoPanel() {
     if (!inputValue.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
-    await createTodo(
-      inputValue.trim(),
-      dueDate ? `${dueDate}T00:00:00` : undefined
-    );
-    setInputValue("");
-    setDueDate("");
-    setShowDatePicker(false);
-    setIsSubmitting(false);
+    try {
+      await createTodo(
+        inputValue.trim(),
+        dueDate ? `${dueDate}T00:00:00` : undefined
+      );
+      setInputValue("");
+      setDueDate("");
+      setShowDatePicker(false);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -35,10 +38,22 @@ export function TodoPanel() {
       <div className="px-4 pt-4 pb-3 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-base">✓</span>
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">待办事项</h2>
+            <div
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-xs shadow-md"
+              style={{ background: "var(--gradient-accent)" }}
+            >
+              ✓
+            </div>
+            <h2 className="text-sm font-semibold" style={{ color: "var(--foreground)" }}>待办事项</h2>
           </div>
-          <span className="text-[11px] text-[var(--text-muted)] bg-[var(--surface)] px-2 py-0.5 rounded-full border" style={{ borderColor: "var(--border)" }}>
+          <span
+            className="text-[11px] px-2 py-0.5 rounded-full"
+            style={{
+              color: "var(--text-muted)",
+              background: "var(--glass-bg)",
+              border: "1px solid var(--glass-border)",
+            }}
+          >
             {pendingTodos.length} 项
           </span>
         </div>
@@ -46,12 +61,21 @@ export function TodoPanel() {
 
       {/* 输入框 */}
       <form onSubmit={handleSubmit} className="px-3 pb-3 shrink-0">
-        <div className="flex flex-col gap-1.5 bg-[var(--surface)] rounded-xl p-2.5 border border-[var(--border)] focus-within:border-[var(--accent)] transition-colors">
+        <div
+          className="flex flex-col gap-1.5 rounded-xl p-2.5 transition-all"
+          style={{
+            background: "var(--glass-bg)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid var(--glass-border)",
+          }}
+          onFocusCapture={e => (e.currentTarget.style.borderColor = "rgba(124,106,245,0.5)")}
+          onBlurCapture={e => (e.currentTarget.style.borderColor = "var(--glass-border)")}>
           <input
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="添加待办…"
-            className="bg-transparent text-xs text-[var(--foreground)] placeholder-[var(--text-muted)] outline-none w-full"
+            className="bg-transparent text-xs outline-none w-full"
+            style={{ color: "var(--foreground)" }}
           />
           <div className="flex items-center justify-between">
             <button
@@ -71,7 +95,8 @@ export function TodoPanel() {
             <button
               type="submit"
               disabled={!inputValue.trim() || isSubmitting}
-              className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--accent)] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--accent-light)] transition-colors"
+              className="text-[11px] px-2.5 py-0.5 rounded-lg text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              style={{ background: "var(--gradient-accent)" }}
             >
               {isSubmitting ? "…" : "添加"}
             </button>
@@ -84,7 +109,12 @@ export function TodoPanel() {
                 setDueDate(e.target.value);
                 setShowDatePicker(false);
               }}
-              className="bg-[var(--surface-2)] text-[var(--foreground)] text-xs rounded-lg px-2 py-1 outline-none border border-[var(--border)] focus:border-[var(--accent)]"
+              className="text-xs rounded-lg px-2 py-1 outline-none"
+              style={{
+                background: "var(--surface-2)",
+                color: "var(--foreground)",
+                border: "1px solid var(--glass-border)",
+              }}
               min={new Date().toISOString().split("T")[0]}
             />
           )}

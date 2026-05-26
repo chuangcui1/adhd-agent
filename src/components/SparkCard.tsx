@@ -31,7 +31,6 @@ export function SparkCard({ spark }: SparkCardProps) {
       await editSpark(spark.id, editContent.trim());
       setIsEditing(false);
     } catch {
-      // 保存失败，恢复原内容，退出编辑模式
       setEditContent(spark.content);
       setIsEditing(false);
     } finally {
@@ -71,12 +70,32 @@ export function SparkCard({ spark }: SparkCardProps) {
 
   return (
     <div
-      className="group relative bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 hover:border-[var(--spark)] transition-all duration-200"
-      style={{ animation: "fadeIn 0.2s ease-out" }}
+      className="group relative rounded-2xl p-4 transition-all duration-200"
+      style={{
+        background: "var(--glass-bg)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+        border: "1px solid var(--glass-border)",
+        animation: "fadeIn 0.2s ease-out",
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(245,166,35,0.4)";
+        (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 20px rgba(245,166,35,0.15)";
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLDivElement).style.borderColor = "var(--glass-border)";
+        (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
+      }}
     >
       {/* 顶部：内容 + 日期 */}
       <div className="flex items-start gap-2">
-        <span className="text-[var(--spark)] mt-0.5 flex-shrink-0">⚡</span>
+        {/* 闪电图标 — 渐变色 */}
+        <span
+          className="mt-0.5 flex-shrink-0 text-base"
+          style={{ filter: "drop-shadow(0 0 6px rgba(245,166,35,0.6))" }}
+        >
+          ⚡
+        </span>
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <textarea
@@ -95,29 +114,38 @@ export function SparkCard({ spark }: SparkCardProps) {
               }}
               onBlur={handleSaveEdit}
               rows={3}
-              className="w-full bg-[var(--surface-2)] text-[var(--foreground)] rounded-xl px-3 py-2 text-sm outline-none border border-[var(--spark)] resize-none"
+              className="w-full rounded-xl px-3 py-2 text-sm outline-none resize-none"
+              style={{
+                background: "var(--surface-2)",
+                color: "var(--foreground)",
+                border: "1px solid var(--spark)",
+              }}
             />
           ) : (
             <p
               className="text-sm leading-relaxed cursor-pointer"
+              style={{ color: "var(--foreground)" }}
               onDoubleClick={() => setIsEditing(true)}
             >
               {spark.content}
             </p>
           )}
-          <span className="text-xs text-[var(--text-muted)] mt-1 inline-block">
+          <span className="text-xs mt-1 inline-block" style={{ color: "var(--text-muted)" }}>
             {createdAt}
           </span>
         </div>
 
-        {/* 操作按钮 */}
+        {/* 操作按钮（hover 显示） */}
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
           <button
             onClick={() => {
               setShowNoteInput(!showNoteInput);
               setIsExpanded(true);
             }}
-            className="p-1 rounded hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--spark)] transition-colors"
+            className="p-1 rounded transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--spark)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
             title="追加笔记"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,7 +154,10 @@ export function SparkCard({ spark }: SparkCardProps) {
           </button>
           <button
             onClick={() => setIsEditing(true)}
-            className="p-1 rounded hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--foreground)] transition-colors"
+            className="p-1 rounded transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
             title="编辑"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +167,10 @@ export function SparkCard({ spark }: SparkCardProps) {
           <button
             onClick={handleDelete}
             disabled={isLoading}
-            className="p-1 rounded hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--danger)] transition-colors"
+            className="p-1 rounded transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--danger)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
             title="删除"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,23 +185,29 @@ export function SparkCard({ spark }: SparkCardProps) {
         <div className="mt-3">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-xs text-[var(--text-muted)] hover:text-[var(--spark)] transition-colors flex items-center gap-1"
+            className="text-xs flex items-center gap-1 transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--spark)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
           >
             <span>{isExpanded ? "▾" : "▸"}</span>
             {spark.notes.length} 条追加
           </button>
 
           {isExpanded && (
-            <div className="mt-2 ml-2 border-l-2 border-[var(--border)] pl-3 space-y-2">
+            <div
+              className="mt-2 ml-2 pl-3 space-y-2"
+              style={{ borderLeft: "2px solid rgba(245,166,35,0.3)" }}
+            >
               {spark.notes.map((note) => (
                 <div key={note.id} className="fade-in">
-                  <p className="text-xs text-[var(--text-muted)] mb-0.5">
+                  <p className="text-xs mb-0.5" style={{ color: "var(--text-muted)" }}>
                     {new Date(note.createdAt).toLocaleDateString("zh-CN", {
                       month: "numeric",
                       day: "numeric",
                     })}
                   </p>
-                  <p className="text-sm text-[var(--foreground)] opacity-80">
+                  <p className="text-sm" style={{ color: "var(--foreground)", opacity: 0.8 }}>
                     {note.content}
                   </p>
                 </div>
@@ -193,12 +233,20 @@ export function SparkCard({ spark }: SparkCardProps) {
                 }
               }}
               placeholder="追加新想法…"
-              className="flex-1 bg-[var(--surface-2)] text-sm text-[var(--foreground)] placeholder-[var(--text-muted)] rounded-xl px-3 py-2 outline-none border border-[var(--border)] focus:border-[var(--spark)]"
+              className="flex-1 rounded-xl px-3 py-2 text-sm outline-none"
+              style={{
+                background: "var(--surface-2)",
+                color: "var(--foreground)",
+                border: "1px solid var(--glass-border)",
+              }}
+              onFocus={e => (e.currentTarget.style.borderColor = "var(--spark)")}
+              onBlur={e => (e.currentTarget.style.borderColor = "var(--glass-border)")}
             />
             <button
               onClick={handleAddNote}
               disabled={!noteInput.trim() || isLoading}
-              className="text-xs px-3 py-1 rounded-xl bg-[var(--spark)] text-white disabled:opacity-40 hover:opacity-90 transition-opacity"
+              className="text-xs px-3 py-1 rounded-xl text-white disabled:opacity-40 hover:opacity-90 transition-opacity"
+              style={{ background: "var(--gradient-spark)" }}
             >
               追加
             </button>

@@ -14,9 +14,12 @@ export function SparkPanel() {
     if (!inputValue.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
-    await createSpark(inputValue.trim());
-    setInputValue("");
-    setIsSubmitting(false);
+    try {
+      await createSpark(inputValue.trim());
+      setInputValue("");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -25,10 +28,22 @@ export function SparkPanel() {
       <div className="px-4 pt-4 pb-3 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-base">⚡</span>
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">灵感记录</h2>
+            <div
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-xs shadow-md"
+              style={{ background: "var(--gradient-spark)" }}
+            >
+              ⚡
+            </div>
+            <h2 className="text-sm font-semibold" style={{ color: "var(--foreground)" }}>灵感记录</h2>
           </div>
-          <span className="text-[11px] text-[var(--text-muted)] bg-[var(--surface)] px-2 py-0.5 rounded-full border" style={{ borderColor: "var(--border)" }}>
+          <span
+            className="text-[11px] px-2 py-0.5 rounded-full"
+            style={{
+              color: "var(--text-muted)",
+              background: "var(--glass-bg)",
+              border: "1px solid var(--glass-border)",
+            }}
+          >
             {sparks.length} 个
           </span>
         </div>
@@ -36,24 +51,36 @@ export function SparkPanel() {
 
       {/* 输入框 */}
       <form onSubmit={handleSubmit} className="px-3 pb-3 shrink-0">
-        <div className="flex gap-2 bg-[var(--surface)] rounded-xl p-2.5 border border-[var(--border)] focus-within:border-[var(--spark)] transition-colors">
-          <span className="text-[var(--spark)] text-xs mt-0.5">⚡</span>
+        <div
+          className="flex gap-2 rounded-xl p-2.5 transition-all"
+          style={{
+            background: "var(--glass-bg)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid var(--glass-border)",
+          }}
+          onFocusCapture={e => (e.currentTarget.style.borderColor = "rgba(245,166,35,0.5)")}
+          onBlurCapture={e => (e.currentTarget.style.borderColor = "var(--glass-border)")}>
+          <span className="text-xs mt-0.5" style={{ filter: "drop-shadow(0 0 4px rgba(245,166,35,0.5))" }}>⚡</span>
           <input
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="记录灵感…"
-            className="flex-1 bg-transparent text-xs text-[var(--foreground)] placeholder-[var(--text-muted)] outline-none"
+            className="flex-1 bg-transparent text-xs outline-none"
+            style={{ color: "var(--foreground)" }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                handleSubmit(e as unknown as React.FormEvent);
+                // 直接复用 form submit 逻辑，避免重复代码
+                const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
+                handleSubmit(fakeEvent);
               }
             }}
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isSubmitting}
-            className="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--spark)] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+              className="text-[11px] px-2.5 py-0.5 rounded-lg text-white disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+              style={{ background: "var(--gradient-spark)" }}
           >
             {isSubmitting ? "…" : "记录"}
           </button>

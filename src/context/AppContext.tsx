@@ -191,13 +191,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           newMsgs[newMsgs.length - 1] = { role: "assistant", content: "请求失败，请重试" };
           return newMsgs;
         });
-        return;
+        // 注意：不能直接 return，需要先执行 finally 解锁
+        // 通过抛出受控错误让 finally 执行
+        throw new Error("REQUEST_FAILED");
       }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let needRefresh = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -228,7 +229,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 return newMsgs;
               });
             } else if (event.type === "tool_done") {
-              needRefresh = true;
+              // 工具执行完成后立即刷新数据，不等流结束
+              Promise.all([refreshTodos(), refreshSparks()]).catch(console.error);
             } else if (event.type === "error") {
               setChatMessages((prev) => {
                 const newMsgs = [...prev];
@@ -252,23 +254,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // 如果执行了工具，刷新数据列表
-      if (needRefresh) {
-        await Promise.all([refreshTodos(), refreshSparks()]);
-      }
     } catch (err) {
-      console.error("sendMessage error:", err);
-      // 替换最后一条空占位消息（如果存在），否则追加
-      setChatMessages((prev) => {
-        const newMsgs = [...prev];
-        const last = newMsgs[newMsgs.length - 1];
-        if (last?.role === "assistant" && !last.content) {
-          newMsgs[newMsgs.length - 1] = { role: "assistant", content: "出错了，请重试" };
-        } else {
-          newMsgs.push({ role: "assistant", content: "出错了，请重试" });
-        }
-        return newMsgs;
-      });
+      // REQUEST_FAILED 是请求失败的受控错误，消息已在上面处理过，无需再覆盖
+      if (err instanceof Error && err.message === "REQUEST_FAILED") {
+        // 已处理，do nothing
+      } else {
+        console.error("sendMessage error:", err);
+        // 替换最后一条空占位消息（如果存在），否则追加
+        setChatMessages((prev) => {
+          const newMsgs = [...prev];
+          const last = newMsgs[newMsgs.length - 1];
+          if (last?.role === "assistant" && !last.content) {
+            newMsgs[newMsgs.length - 1] = { role: "assistant", content: "出错了，请重试" };
+          } else {
+            newMsgs.push({ role: "assistant", content: "出错了，请重试" });
+          }
+          return newMsgs;
+        });
+      }
     } finally {
       isAiThinkingRef.current = false;
       setIsAiThinking(false);

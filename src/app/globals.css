@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f0f13;
+  --background: #0f0f1a;
   --foreground: #f0f0f5;
-  --surface: #1a1a24;
-  --surface-2: #252535;
-  --border: #2e2e42;
+  --surface: #16161f;
+  --surface-2: #1e1e2e;
+  --border: rgba(255, 255, 255, 0.08);
   --accent: #7c6af5;
   --accent-light: #9d8fff;
   --spark: #f5a623;
@@ -13,6 +13,17 @@
   --success: #48bb78;
   --danger: #fc8181;
   --text-muted: #6b6b8a;
+
+  /* 渐变色 */
+  --gradient-accent: linear-gradient(135deg, #7c6af5, #9d59f0);
+  --gradient-spark: linear-gradient(135deg, #f5a623, #f77f50);
+  --gradient-bg: linear-gradient(135deg, #0f0f1a 0%, #13131f 50%, #0f0f1a 100%);
+  --gradient-user-bubble: linear-gradient(135deg, #7c6af5, #9d59f0);
+
+  /* 玻璃态 */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
@@ -27,9 +38,9 @@
 }
 
 body {
-  background: var(--background);
+  background: var(--gradient-bg);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,8 +53,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 /* 动画 */
@@ -62,6 +76,16 @@ body {
   50% { opacity: 0.4; }
 }
 
+@keyframes messageEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes typingBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
 .fade-in {
   animation: fadeIn 0.2s ease-out;
 }
@@ -69,3 +93,13 @@ body {
 .slide-up {
   animation: slideUp 0.3s ease-out;
 }
+
+.message-enter {
+  animation: messageEnter 0.3s ease forwards;
+}
+
+.typing-dot {
+  animation: typingBlink 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }

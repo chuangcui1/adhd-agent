@@ -20,8 +20,11 @@ export function TodoItem({ todo }: TodoItemProps) {
   const handleComplete = async () => {
     if (isDone) return;
     setIsLoading(true);
-    await completeTodo(todo.id);
-    setIsLoading(false);
+    try {
+      await completeTodo(todo.id);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSaveEdit = async () => {
@@ -37,7 +40,6 @@ export function TodoItem({ todo }: TodoItemProps) {
       await editTodo(todo.id, editContent.trim());
       setIsEditing(false);
     } catch {
-      // 保存失败，恢复原内容，退出编辑模式
       setEditContent(todo.content);
       setIsEditing(false);
     } finally {
@@ -67,20 +69,43 @@ export function TodoItem({ todo }: TodoItemProps) {
 
   return (
     <div
-      className={`group flex items-start gap-3 p-3 rounded-xl transition-all duration-200 ${
-        isDone ? "opacity-50" : "hover:bg-[var(--surface-2)]"
-      }`}
-      style={{ animation: "fadeIn 0.2s ease-out" }}
+      className="group flex items-start gap-3 p-3 rounded-xl transition-all duration-200 border-l-2"
+      style={{
+        borderLeftColor: isDone
+          ? "var(--border)"
+          : isOverdue
+          ? "var(--danger)"
+          : "var(--accent)",
+        opacity: isDone ? 0.5 : 1,
+        animation: "fadeIn 0.2s ease-out",
+      }}
+      onMouseEnter={e => {
+        if (!isDone) {
+          (e.currentTarget as HTMLDivElement).style.background = "var(--glass-bg)";
+          (e.currentTarget as HTMLDivElement).style.boxShadow = "0 2px 12px rgba(0,0,0,0.3)";
+        }
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLDivElement).style.background = "transparent";
+        (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
+      }}
     >
       {/* 勾选按钮 */}
       <button
         onClick={handleComplete}
         disabled={isDone || isLoading}
-        className={`mt-0.5 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
-          isDone
-            ? "bg-[var(--success)] border-[var(--success)]"
-            : "border-[var(--border)] hover:border-[var(--accent)] cursor-pointer"
-        }`}
+        className="mt-0.5 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all"
+        style={{
+          background: isDone ? "var(--success)" : "transparent",
+          borderColor: isDone ? "var(--success)" : "var(--border)",
+          cursor: isDone ? "default" : "pointer",
+        }}
+        onMouseEnter={e => {
+          if (!isDone) (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--accent)";
+        }}
+        onMouseLeave={e => {
+          if (!isDone) (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+        }}
       >
         {isDone && (
           <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -108,13 +133,20 @@ export function TodoItem({ todo }: TodoItemProps) {
               }
             }}
             onBlur={handleSaveEdit}
-            className="w-full bg-[var(--surface-2)] text-[var(--foreground)] rounded-lg px-2 py-1 text-sm outline-none border border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+            className="w-full rounded-lg px-2 py-1 text-sm outline-none"
+            style={{
+              background: "var(--surface-2)",
+              color: "var(--foreground)",
+              border: "1px solid var(--accent)",
+            }}
           />
         ) : (
           <p
-            className={`text-sm leading-relaxed cursor-pointer ${
-              isDone ? "line-through text-[var(--text-muted)]" : ""
-            }`}
+            className="text-sm leading-relaxed cursor-pointer"
+            style={{
+              textDecoration: isDone ? "line-through" : "none",
+              color: isDone ? "var(--text-muted)" : "var(--foreground)",
+            }}
             onDoubleClick={() => !isDone && setIsEditing(true)}
           >
             {todo.content}
@@ -123,11 +155,8 @@ export function TodoItem({ todo }: TodoItemProps) {
 
         {dueDate && (
           <span
-            className={`text-xs mt-1 inline-block ${
-              isOverdue
-                ? "text-[var(--danger)]"
-                : "text-[var(--text-muted)]"
-            }`}
+            className="text-xs mt-1 inline-block"
+            style={{ color: isOverdue ? "var(--danger)" : "var(--text-muted)" }}
           >
             {isOverdue ? "⚠ " : "📅 "}
             {dueDate}
@@ -140,7 +169,10 @@ export function TodoItem({ todo }: TodoItemProps) {
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => setIsEditing(true)}
-            className="p-1 rounded hover:bg-[var(--border)] text-[var(--text-muted)] hover:text-[var(--foreground)] transition-colors"
+            className="p-1 rounded transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
             title="编辑"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +182,10 @@ export function TodoItem({ todo }: TodoItemProps) {
           <button
             onClick={handleDelete}
             disabled={isLoading}
-            className="p-1 rounded hover:bg-[var(--border)] text-[var(--text-muted)] hover:text-[var(--danger)] transition-colors"
+            className="p-1 rounded transition-colors"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--danger)"}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = "var(--text-muted)"}
             title="删除"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
